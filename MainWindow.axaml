@@ -1,0 +1,110 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:controls="clr-namespace:GeoLike.Controls"
+        xmlns:vm="clr-namespace:GeoLike.ViewModels"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="GeoLike.MainWindow"
+        x:DataType="vm:Scene2DViewModel"
+        x:Name="RootWindow"
+        Title="GeoLike">
+   
+     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200"/> <!-- Левая панель -->
+            <ColumnDefinition Width="*"/>   <!-- График -->
+            <ColumnDefinition Width="250"/> <!-- Правая панель -->
+        </Grid.ColumnDefinitions>
+
+    <!-- Левая панель -->
+    <StackPanel Grid.Column="0" Background="#f0f0f0">
+        <TextBlock Text="Точки:" FontWeight="Bold" Margin="5"/>
+        <ItemsControl ItemsSource="{Binding Points}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:Point2DViewModel">
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <TextBlock Text="X:" VerticalAlignment="Center"/>
+                        <TextBox Text="{Binding X, Mode=TwoWay}" Width="40" Margin="2"/>
+                        <TextBlock Text="Y:" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                        <TextBox Text="{Binding Y, Mode=TwoWay}" Width="40" Margin="2"/>
+                        <Button Content="✖"
+                                Width="24"
+                                Height="24"
+                                Padding="0"
+                                Command="{Binding DataContext.RemovePointCommand, ElementName=RootWindow}"
+                                CommandParameter="{Binding}"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+    <!-- Центральная панель с графиком -->
+    <Grid Grid.Column="1">
+    <controls:Plot2DControl Scene="{Binding}" ShowCoordinates="True"/>
+</Grid>
+
+
+
+    <!-- Правая панель -->
+   <ScrollViewer Grid.Column="2" Width="250" VerticalScrollBarVisibility="Auto">
+
+
+        <StackPanel Margin="10" Background="#f3ebeb">
+        <TextBox Text="{Binding NewFunctionText, Mode=TwoWay}"
+         Watermark="например: a*x*x + b"/>
+
+        <Button Content="Добавить функцию"
+        Command="{Binding AddFunctionCommand}"
+        CommandParameter="{Binding NewFunctionText}"/>
+
+
+            <TextBlock Text="Функции:" FontWeight="Bold" Margin="0,0,0,5"/>
+
+            <TextBox Text="{Binding SelectedFunction.Expression, Mode=TwoWay}"
+                    IsEnabled="{Binding SelectedFunction}"
+                    Watermark="Редактирование функции"/>
+
+            <ItemsControl ItemsSource="{Binding Functions}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Function2DViewModel">
+
+                        <Border Padding="5" Background="#eaeaea" Margin="0,0,0,15" >
+                                <StackPanel Margin="0,0,0,15" Background="#eaeaea">
+
+                                        
+                                        <!-- Выбор функции -->
+                                        <RadioButton Content="{Binding Expression}"
+                                                        IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+
+                                        <StackPanel IsEnabled="{Binding IsSelected}" Margin="10,0,0,0" >
+                                                    <!-- Видимость -->
+                                                    <CheckBox Content="Показать"
+                                                            IsChecked="{Binding IsVisible}"
+                                                            />
+
+                                                    <!-- Параметры именно этой функции -->
+                                                    <ItemsControl ItemsSource="{Binding Parameters}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate >
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <TextBlock Text="{Binding Name}" Width="30"/>
+                                                                    <Slider Minimum="-10" Maximum="10"
+                                                                            Value="{Binding Value, Mode=TwoWay}"
+                                                                            Width="100"/>
+                                                                    <TextBlock Text="{Binding Value, StringFormat=F2}" Width="40"/>
+                                                                </StackPanel>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                            </StackPanel>
+                    </StackPanel>
+            </Border>
+        </DataTemplate>
+    </ItemsControl.ItemTemplate>
+</ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+
+    </Grid>
+</Window>
